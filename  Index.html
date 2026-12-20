@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PITCHPRO" />
+  <title>PITCHPRO — Center Back S&amp;C</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --panel: #0e1013;
+      --panel-2: #16191e;
+      --line: #242933;
+      --ink: #f4f6f8;
+      --sub: #8b94a5;
+      --lime: #a3e635;
+      --lime-ink: #091202;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      padding-bottom: 92px;
+      font-variant-numeric: tabular-nums;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(5, 5, 6, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand-name { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.08em; color: var(--lime); }
+    .brand-tag { font-size: 0.68rem; color: var(--sub); text-transform: uppercase; letter-spacing: 0.06em; }
+    select, input, textarea {
+      background: var(--panel-2); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 8px;
+      font-family: inherit; font-size: 0.84rem;
+    }
+    .topbar select { padding: 6px 8px; font-weight: 700; }
+
+    .telemetry {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 10px;
+    }
+    .tile {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px 8px;
+    }
+    .tile-k { font-size: 0.62rem; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; }
+    .tile-v { font-size: 0.9rem; font-weight: 800; margin-top: 1px; }
+    .tile-v.lime { color: var(--lime); }
+
+    .rest-strip {
+      display: none; align-items: center; justify-content: space-between;
+      background: var(--lime); color: var(--lime-ink);
+      padding: 8px 14px; font-weight: 800; font-size: 0.84rem;
+      position: sticky; top: 104px; z-index: 35;
+    }
+    .rest-strip.show { display: flex; }
+
+    main { max-width: 780px; margin: 0 auto; padding: 12px 14px; }
+
+    .readiness-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.08);
+      color: #fde68a; border-radius: 10px; padding: 9px 12px; font-size: 0.79rem; margin-bottom: 12px;
+    }
+    .readiness-pill.ok { border-color: rgba(163, 230, 53, 0.35); background: rgba(163, 230, 53, 0.08); color: #d9f99d; }
+
+    .session-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn {
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.03em; cursor: pointer; text-transform: uppercase;
+    }
+    .btn-lime { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
+    .btn-ghost { background: transparent; color: var(--sub); }
+    .btn-dark { background: var(--bg); color: var(--lime); border-color: var(--bg); }
+
+    .day-rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .day-chip {
+      background: var(--panel); border: 1px solid var(--line); color: var(--sub);
+      border-radius: 8px; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+    .day-chip.active { background: var(--panel-2); border-color: var(--lime); color: var(--ink); }
+
+    .drawer {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .drawer-body { display: none; padding: 0 12px 12px; border-top: 1px solid var(--line); }
+    .drawer.open .drawer-body { display: block; }
+    .ramp-row {
+      display: flex; align-items: center; gap: 9px; padding: 7px 0;
+      border-bottom: 1px solid rgba(36, 41, 51, 0.6); font-size: 0.8rem;
+    }
+    .ramp-row:last-child { border-bottom: none; }
+    .ramp-row.done { color: var(--sub); text-decoration: line-through; }
+
+    .ex-card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    }
+    .ex-card.power { border-left: 3px solid var(--cyan); }
+    .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ex-name { font-size: 0.94rem; font-weight: 800; }
+    .ex-sub { font-size: 0.72rem; color: var(--sub); margin-top: 2px; }
+    .ex-sub .tag { color: var(--cyan); font-weight: 700; }
+
+    .cols {
+      display: grid; grid-template-columns: 36px 56px 1fr 1fr 52px 36px;
+      gap: 5px; align-items: center; margin-top: 10px; font-size: 0.68rem;
+    }
+    .col-h { color: var(--sub); font-weight: 800; text-align: center; text-transform: uppercase; }
+    .prev-cell { text-align: center; color: var(--sub); font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cols input { width: 100%; padding: 7px 5px; text-align: center; font-weight: 700; }
+    .tick {
+      width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--sub); font-weight: 900; cursor: pointer;
+    }
+    .tick.on { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+    .pr-flag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+      background: rgba(163, 230, 53, 0.16); color: var(--lime); font-size: 0.64rem; font-weight: 900;
+    }
+    .ex-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+    .cue-drawer {
+      display: none; margin-top: 8px; padding: 9px 10px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--line); font-size: 0.78rem; color: #cbd5e1;
+    }
+    .cue-drawer.open { display: block; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0; }
+    .sub { color: var(--sub); font-size: 0.8rem; }
+
+    .dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(5, 5, 6, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); padding: 6px 4px max(12px, env(safe-area-inset-bottom));
+    }
+    .dock button {
+      background: none; border: none; color: var(--sub);
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
+    }
+    .dock button.active { color: var(--lime); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-name">PITCHPRO</span>
+        <span class="brand-tag">CB Performance</span>
+      </div>
+      <select id="phaseSel" aria-label="Phase">
+        <option value="base">DEC–MAR • BASE</option>
+        <option value="power">APR–MAY • POWER</option>
+        <option value="pre">JUNE • PRESEASON</option>
+        <option value="in">AUG+ • IN-SEASON</option>
+      </select>
+    </div>
+    <div class="telemetry">
+      <div class="tile"><div class="tile-k">Session</div><div class="tile-v lime" id="clockOut">00:00</div></div>
+      <div class="tile"><div class="tile-k">Volume</div><div class="tile-v" id="volOut">0 lb</div></div>
+      <div class="tile"><div class="tile-k">Sets</div><div class="tile-v" id="setsOut">0/0</div></div>
+      <div class="tile"><div class="tile-k">PRs</div><div class="tile-v lime" id="prOut">0</div></div>
+    </div>
+  </header>
+
+  <div id="restStrip" class="rest-strip">
+    <span><span id="restLabel">REST</span> • <span id="restClock">01:30</span></span>
+    <button class="btn btn-dark" onclick="stopRest()">Skip</button>
+  </div>
+
+  <main>
+    <div id="readyPill" class="readiness-pill"></div>
+
+    <section id="v-train" class="view active">
+      <div class="session-bar">
+        <button class="btn btn-lime" style="flex:1;" id="startBtn" onclick="toggleSession()">Start Session</button>
+        <button class="btn" onclick="startRest(90, 'REST')">90s Rest</button>
+        <button class="btn btn-ghost" onclick="finishSession()">Finish &amp; Save Prev</button>
+      </div>
+
+      <div class="day-rail">
+        <button class="day-chip active" id="chip-A" onclick="pickDay('A')">MON • DAY A</button>
+        <button class="day-chip" id="chip-B" onclick="pickDay('B')">WED • DAY B</button>
+        <button class="day-chip" id="chip-C" onclick="pickDay('C')">FRI • DAY C</button>
+      </div>
+
+      <div id="rampDrawer" class="drawer open">
+        <div class="drawer-head" onclick="toggleRamp()">
+          <span>RAMP WARM-UP (8 MIN)</span>
+          <span id="rampCount" style="color:var(--lime);">0/4</span>
+        </div>
+        <div class="drawer-body" id="rampBody"></div>
+      </div>
+
+      <div id="exList"></div>
+    </section>
+
+    <section id="v-speed" class="view">
+      <div class="card">
+        <div style="font-weight:900;color:var(--lime);margin-bottom:6px;">FIELD &amp; DECEL TIMERS</div>
+        <div class="session-bar" style="margin-bottom:0;flex-wrap:wrap;">
+          <button class="btn btn-lime" onclick="startRest(60, 'ACCEL 15YD')">60s Accel</button>
+          <button class="btn" onclick="startRest(75, 'CB SHUTTLE')">75s Shuttle</button>
+          <button class="btn" onclick="startRest(90, 'MAX SPRINT')">90s Sprint</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:6px;">Phase Field Targets</div>
+        <div class="sub" style="line-height:1.6;">
+          • <strong>Dec–Mar:</strong> 2×/wk Zone-2 bike/treadmill (20–30 min).<br/>
+          • <strong>Apr–May:</strong> 2×/wk 6–8 × 15-yd sprint + 2-step brake; 5–6 CB shuttles.<br/>
+          • <strong>June+:</strong> Team training owns conditioning; skip extra sprints if heavy.
+        </div>
+      </div>
+    </section>
+
+    <section id="v-history" class="view">
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:6px;">Best Estimated 1RM / Top Sets</div>
+        <div id="prTable" class="sub">Complete and finish a session to lock in PR benchmarks.</div>
+      </div>
+    </section>
+
+    <section id="v-setup" class="view">
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px;">Readiness &amp; Profile</div>
+        <div class="row"><span>Sleep</span><strong id="sleepLbl">5.0h</strong></div>
+        <input type="range" id="sleepIn" min="3" max="10" step="0.5" style="width:100%;accent-color:var(--lime);" oninput="setSleep(this.value)" />
+        <div class="row" style="margin-top:12px;">
+          <span>Body Weight (lb)</span>
+          <input type="number" id="bwIn" step="0.5" style="width:92px;padding:6px;" onchange="setBW(this.value)" />
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:6px;">JSON Backup / Restore</div>
+        <div class="session-bar">
+          <button class="btn" onclick="exportJSON()">Export</button>
+          <button class="btn" onclick="importJSON()">Import</button>
+        </div>
+        <textarea id="jsonBox" rows="4" style="width:100%;padding:8px;" placeholder="Paste backup JSON here to restore."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock">
+    <button class="active" id="nav-train" onclick="setView('train')">Train</button>
+    <button id="nav-speed" onclick="setView('speed')">Speed</button>
+    <button id="nav-history" onclick="setView('history')">PRs</button>
+    <button id="nav-setup" onclick="setView('setup')">Setup</button>
+  </nav>
+
+  <script>
+    const STORE_KEY = "pitchpro_v1";
+    const PHASES = {
+      base: { sets: 3, range: "8-12", power: false, note: "3-1-1 tempo • 2-3 RIR" },
+      power: { sets: 3, range: "6-8", power: true, note: "Pre-lift plyos • fast drive" },
+      pre: { sets: 2, range: "6-8", power: false, note: "Preseason taper • 3 RIR" },
+      in: { sets: 2, range: "5-6", power: false, note: "Micro-dose • 30m cap" }
+    };
+    const DAYS = {
+      A: {
+        ramp: ["3m bike ramp", "2x10 banded lateral walks", "2x8 SL glute bridge", "2x4 snap-downs"],
+        ex: [
+          { id: "plyo_a", power: true, name: "Broad Jump + Skater Bound", target: "3+3", rest: 60, cue: "2s silent stick; knee tracks 2nd toe." },
+          { id: "gob_sq", name: "DB Goblet Squat", target: "8-10", rest: 90, cue: "Ribs stacked, heels rooted, vertical torso." },
+          { id: "oa_row", name: "One-Arm DB Row", target: "8-12", rest: 75, cue: "Elbow to back pocket; zero torso twist." },
+          { id: "db_flat", name: "DB Flat Bench", target: "8-12", rest: 75, cue: "45° elbow tuck; blades pinned." },
+          { id: "pallof", name: "Cable Pallof Press", target: "10/s", rest: 60, cue: "Anti-rotation brace for 50/50 duels." }
+        ]
+      },
+      B: {
+        ramp: ["3m jog/walk", "10/leg leg swings", "8 cat-cow", "2x15 pull-aparts"],
+        ex: [
+          { id: "kb_sw", power: true, name: "KB Explosive Swing", target: "8", rest: 60, cue: "Violent hip snap; relaxed arms." },
+          { id: "db_rdl", name: "DB Romanian Deadlift", target: "8-10", rest: 90, cue: "Fixed soft knee; hips back to stretch." },
+          { id: "lat_pd", name: "Pull-Up / Lat Pulldown", target: "8-12", rest: 75, cue: "Depress scapulae; drive elbows down." },
+          { id: "db_ohp", name: "DB Overhead Press", target: "8-10", rest: 75, cue: "Glutes locked; no lumbar arch." },
+          { id: "suit_c", name: "Single-Arm Suitcase Carry", target: "35s", rest: 60, cue: "Zero lateral lean; tall posture." }
+        ]
+      },
+      C: {
+        ramp: ["3m bike ramp", "2x10 lateral shuffles", "6 inchworms", "2x6 pogo hops"],
+        ex: [
+          { id: "plyo_c", power: true, name: "Squat Jump + Pogo Hops", target: "4+12", rest: 60, cue: "3s reset between jumps; stiff ankles." },
+          { id: "bss", name: "Split Squat / Rev Lunge", target: "8-10", rest: 90, cue: "15° lean; drive through front midfoot." },
+          { id: "cab_row", name: "Cable Seated Row", target: "10-12", rest: 75, cue: "1s scapular squeeze at ribs." },
+          { id: "db_inc", name: "Low-Incline DB Press", target: "8-12", rest: 75, cue: "15-30° bench; smooth eccentric." },
+          { id: "dead_b", name: "Banded Dead Bug", target: "8/s", rest: 60, cue: "Low back glued; long exhale." }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let day = "A", sessRunning = false, sessSec = 0, sessTimer = null, restSec = 0, restTimer = null;
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY)) || fresh(); } catch { return fresh(); }
+    }
+    function fresh() {
+      return { phase: "base", sleep: 5, bw: 107, prev: {}, bestE1RM: {}, rampDone: {}, activeSets: {} };
+    }
+    function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+
+    function setView(v) {
+      document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".dock button").forEach(el => el.classList.remove("active"));
+      document.getElementById("v-" + v).classList.add("active");
+      document.getElementById("nav-" + v).classList.add("active");
+      if (v === "history") renderPRs();
+    }
+
+    function pickDay(d) {
+      day = d;
+      ["A", "B", "C"].forEach(k => document.getElementById("chip-" + k).classList.toggle("active", k === d));
+      renderTrain();
+    }
+
+    function toggleRamp() { document.getElementById("rampDrawer").classList.toggle("open"); }
+    function toggleRampItem(key) {
+      state.rampDone[key] = !state.rampDone[key];
+      saveState(); renderRamp();
+    }
+
+    function toggleSession() {
+      sessRunning = !sessRunning;
+      document.getElementById("startBtn").textContent = sessRunning ? "Pause" : "Resume";
+      clearInterval(sessTimer);
+      if (sessRunning) {
+        sessTimer = setInterval(() => { sessSec++; paintClock(); }, 1000);
+      }
+    }
+    function paintClock() {
+      const m = String(Math.floor(sessSec / 60)).padStart(2, "0");
+      const s = String(sessSec % 60).padStart(2, "0");
+      document.getElementById("clockOut").textContent = `${m}:${s}`;
+    }
+
+    function startRest(sec, label) {
+      clearInterval(restTimer); restSec = sec;
+      document.getElementById("restLabel").textContent = label || "REST";
+      document.getElementById("restStrip").classList.add("show");
+      paintRest();
+      restTimer = setInterval(() => {
+        restSec--;
+        if (restSec <= 0) stopRest(); else paintRest();
+      }, 1000);
+    }
+    function stopRest() { clearInterval(restTimer); document.getElementById("restStrip").classList.remove("show"); }
+    function paintRest() {
+      const m = String(Math.floor(restSec / 60)).padStart(2, "0");
+      const s = String(restSec % 60).padStart(2, "0");
+      document.getElementById("restClock").textContent = `${m}:${s}`;
+    }
+
+    function getSetRow(exId, i) {
+      state.activeSets[exId] = state.activeSets[exId] || [];
+      if (!state.activeSets[exId][i]) state.activeSets[exId][i] = { w: "", r: "", rir: "", done: false };
+      return state.activeSets[exId][i];
+    }
+    function editSet(exId, i, k, v) {
+      const row = getSetRow(exId, i);
+      row[k] = v;
+      if (k === "done" && v) {
+        const w = parseFloat(row.w), r = parseFloat(row.r);
+        if (w > 0 && r > 0) {
+          const e1rm = w * (1 + r / 30);
+          if (!state.bestE1RM[exId] || e1rm > state.bestE1RM[exId]) state.bestE1RM[exId] = Math.round(e1rm);
+        }
+        const ex = Object.values(DAYS).flatMap(d => d.ex).find(e => e.id === exId);
+        startRest(ex ? ex.rest : 75, "REST");
+      }
+      saveState();
+      renderTrain();
+    }
+    function addSet(exId) {
+      state.activeSets[exId] = state.activeSets[exId] || [];
+      state.activeSets[exId].push({ w: "", r: "", rir: "", done: false });
+      saveState(); renderTrain();
+    }
+    function toggleCue(id) { document.getElementById("cue-" + id).classList.toggle("open"); }
+
+    function finishSession() {
+      Object.entries(state.activeSets).forEach(([exId, rows]) => {
+        const firstDone = rows.find(r => r.done && r.w && r.r);
+        if (firstDone) state.prev[exId] = `${firstDone.w}×${firstDone.r}`;
+        rows.forEach(r => r.done = false);
+      });
+      sessRunning = false; clearInterval(sessTimer); sessSec = 0; paintClock();
+      document.getElementById("startBtn").textContent = "Start Session";
+      saveState(); renderTrain();
+    }
+
+    function setSleep(v) { state.sleep = parseFloat(v); saveState(); renderReady(); }
+    function setBW(v) { const n = parseFloat(v); if (!isNaN(n)) { state.bw = n; saveState(); } }
+    function exportJSON() { document.getElementById("jsonBox").value = JSON.stringify(state); }
+    function importJSON() {
+      try { const p = JSON.parse(document.getElementById("jsonBox").value); if (p && p.activeSets) { state = p; saveState(); syncAll(); } } catch {}
+    }
+
+    function renderReady() {
+      document.getElementById("sleepIn").value = state.sleep;
+      document.getElementById("sleepLbl").textContent = state.sleep.toFixed(1) + "h";
+      document.getElementById("bwIn").value = state.bw;
+      const el = document.getElementById("readyPill");
+      if (state.sleep < 6) {
+        el.className = "readiness-pill";
+        el.innerHTML = `<span><strong>LOW-SLEEP GATE (${state.sleep.toFixed(1)}h):</strong> Hold 2–3 RIR; cap session at 50m.</span>`;
+      } else {
+        el.className = "readiness-pill ok";
+        el.innerHTML = `<span><strong>GREEN (${state.sleep.toFixed(1)}h):</strong> Push double progression.</span>`;
+      }
+    }
+
+    function renderRamp() {
+      const items = DAYS[day].ramp;
+      let done = 0;
+      document.getElementById("rampBody").innerHTML = items.map((txt, i) => {
+        const k = `${day}_${i}`;
+        const on = !!state.rampDone[k];
+        if (on) done++;
+        return `<div class="ramp-row ${on ? "done" : ""}" onclick="toggleRampItem('${k}')"><span>${on ? "✓" : "○"}</span><span>${txt}</span></div>`;
+      }).join("");
+      document.getElementById("rampCount").textContent = `${done}/${items.length}`;
+    }
+
+    function renderTrain() {
+      renderRamp();
+      const p = PHASES[state.phase] || PHASES.base;
+      const list = DAYS[day].ex.filter(e => !e.power || p.power);
+      let vol = 0, doneSets = 0, totalSets = 0, prCount = 0;
+
+      document.getElementById("exList").innerHTML = list.map(ex => {
+        const minSets = p.sets;
+        const rows = state.activeSets[ex.id] || [];
+        const count = Math.max(minSets, rows.length);
+        const prevTxt = state.prev[ex.id] || "—";
+        const best = state.bestE1RM[ex.id];
+        let exPR = false;
+
+        const grid = Array.from({ length: count }, (_, i) => {
+          const r = getSetRow(ex.id, i);
+          totalSets++;
+          const w = parseFloat(r.w) || 0, reps = parseFloat(r.r) || 0;
+          if (r.done) {
+            doneSets++;
+            vol += w * reps;
+            if (w > 0 && reps > 0 && best && Math.round(w * (1 + reps / 30)) >= best) exPR = true;
+          }
+          return `
+            <div class="prev-cell" style="font-weight:800;color:var(--sub);">${i + 1}</div>
+            <div class="prev-cell">${i === 0 ? prevTxt : "·"}</div>
+            <input type="text" placeholder="lb" value="${r.w}" onchange="editSet('${ex.id}',${i},'w',this.value)" />
+            <input type="text" placeholder="${ex.power ? ex.target : p.range}" value="${r.r}" onchange="editSet('${ex.id}',${i},'r',this.value)" />
+            <input type="text" placeholder="RIR" value="${r.rir}" onchange="editSet('${ex.id}',${i},'rir',this.value)" />
+            <button class="tick ${r.done ? "on" : ""}" onclick="editSet('${ex.id}',${i},'done',${!r.done})">✓</button>
+          `;
+        }).join("");
+        if (exPR) prCount++;
+
+        return `
+          <div class="ex-card ${ex.power ? "power" : ""}">
+            <div class="ex-top">
+              <div>
+                <div class="ex-name">${ex.name}${exPR ? '<span class="pr-flag">PR</span>' : ""}</div>
+                <div class="ex-sub">${ex.power ? '<span class="tag">PLYO</span> • ' : ""}${p.note} • Rest ${ex.rest}s</div>
+              </div>
+              <button class="btn btn-ghost" onclick="toggleCue('${ex.id}')">Cue</button>
+            </div>
+            <div class="cols">
+              <div class="col-h">Set</div><div class="col-h">Prev</div><div class="col-h">Load</div><div class="col-h">Reps</div><div class="col-h">RIR</div><div class="col-h">✓</div>
+              ${grid}
+            </div>
+            <div class="ex-foot">
+              <button class="btn btn-ghost" onclick="addSet('${ex.id}')">+ Add Set</button>
+              <button class="btn" onclick="startRest(${ex.rest}, '${ex.name.slice(0, 12)}')">${ex.rest}s Timer</button>
+            </div>
+            <div id="cue-${ex.id}" class="cue-drawer">${ex.cue}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("volOut").textContent = `${Math.round(vol).toLocaleString()} lb`;
+      document.getElementById("setsOut").textContent = `${doneSets}/${totalSets}`;
+      document.getElementById("prOut").textContent = String(prCount);
+    }
+
+    function renderPRs() {
+      const entries = Object.entries(state.bestE1RM);
+      document.getElementById("prTable").innerHTML = entries.length
+        ? entries.map(([k, v]) => `<div class="row"><span>${k}</span><strong style="color:var(--lime);">~${v} lb e1RM</strong></div>`).join("")
+        : "Complete and finish a session to lock in PR benchmarks.";
+    }
+
+    function syncAll() {
+      document.getElementById("phaseSel").value = state.phase;
+      renderReady(); renderTrain();
+    }
+
+    document.getElementById("phaseSel").addEventListener("change", e => {
+      state.phase = e.target.value; saveState(); renderTrain();
+    });
+    syncAll();
+  </script>
+</body>
+</html>
